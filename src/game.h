@@ -1327,6 +1327,7 @@ void sewer_missile_struck(uint32_t object);
 void sewer_missile_vanish(uint32_t object);
 void parked_car_start(uint32_t object);
 void parked_car_draw(uint32_t object);
+void CONSOLE_ORIGINAL(parked_car_draw)(uint32_t object);
 void parked_car_wait(uint32_t object);
 void parked_car_start_drive(uint32_t object);
 void parked_car_drive_off(uint32_t object);

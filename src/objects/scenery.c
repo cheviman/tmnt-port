@@ -2383,7 +2383,7 @@ void parked_car_start(uint32_t object)
 }
 
 /* the parked car is drawn into the layer, where the object is */
-void parked_car_draw(uint32_t object)
+void CONSOLE_ORIGINAL(parked_car_draw)(uint32_t object)
 {
 	uint16_t place = 0;
 	uint32_t block = 0;

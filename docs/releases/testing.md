@@ -6,7 +6,8 @@ Players) beside the game, and it takes its assets out of it the first time it st
 
 **To try**
 
-Nothing yet: this one is 1.1.2 as it was released. The next changes come here as they are made.
+- **WIDE, the car street's parked car** (issue 32, area 3-2): the blue car that drives off no longer shows over the
+  green truck before it moves; it waits beside it, as in 4:3.
 
 The game is free, and stays free. To support the decompilations and the ports, and have a say in what comes
 next: [patreon.com/ChevimanPorts](https://www.patreon.com/ChevimanPorts). Entirely optional.

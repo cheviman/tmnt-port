@@ -694,3 +694,15 @@ are outrunners-port's: Winsock, POSIX, libnx).
   natural ends like the sewer's ripples, a rocket soldier hit and dying, and an oil drum's blast. 4:3's state hashes
   were identical in every area for 25000 frames each; WIDE's were identical in areas 0 to 4 and 9, changed in 5 to 8
   by the places named, and the arcade's 18 scenarios were identical.
+- **WIDE, the car street's parked car** (issue 32, on the Switch: "the moving car appearing above the other cars just
+  right before it moves", area 3-2): the sedan that drives off (kind 35, parked_car) is a picture of 22 by 14 tiles
+  drawn into layer A at the ring's pixels 320 to 495 with the layer's x at 0, then kept with the object by that x
+  (parked_car_follow_object: the object's screen x plus the layer's x stays what it was at the draw). The game draws it
+  a frame after it puts the object in its margin past the board's right edge, at the screen's x 446; WIDE puts the
+  scenery in earlier (put_scenery_early: at 493 in 16:9, 533 in 20:9), and the picture stood 47 or 87 pixels left of
+  its place, over the green truck, until it drove off. wide.c's parked_car_draw (console/replaced.txt) keeps the game's
+  sum with the object where it stands, and parked_car_window draws layer A, which holds the car alone on that street,
+  only where the picture is while the car is there (its other turn of the ring would show in the left side: 176 pixels
+  against the ring's 96 past 16:9's screen). Checked with the headless (the Konami code's AREA 5, Leonardo walking and
+  attacking): in 16:9 and 20:9 the sedan comes in at the right edge and waits by the truck as in 4:3, nothing of it at
+  the left, and drives off the same; 4:3 untouched (the console's version does nothing without WIDE's sides).
