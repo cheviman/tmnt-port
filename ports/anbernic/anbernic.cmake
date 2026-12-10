@@ -55,13 +55,13 @@ endfunction()
 tmnt_anbernic_game(tmnt_anbernic "TMNT" tmnt_console_game ports/sdl/controls.c)
 tmnt_anbernic_game(tmnt_arcade_anbernic "TMNT Arcade" ${TMNT_WINDOW_PROGRAM})
 
-# the launchers beside the folder; in it CONTROLS' button pictures (input_prompts.bmp). The assets pack is TMNT
-# Anbernic's, made from the player's ROM set with the rest of PORTS
+# the launchers beside the folder; in it CONTROLS' button pictures (input_prompts.bmp) and the console version's
+# splash (chevimanports.bmp). The assets pack is TMNT Anbernic's, made from the player's ROM set with the rest of PORTS
 add_custom_target(tmnt_anbernic_games ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/anbernic/TMNT.sh
 		"${CMAKE_SOURCE_DIR}/ports/anbernic/TMNT Arcade.sh" ${TMNT_ANBERNIC_OUT}
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp
-		${TMNT_ANBERNIC_OUT}/tmnt
+		${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp ${TMNT_ANBERNIC_OUT}/tmnt
 	DEPENDS tmnt_anbernic tmnt_arcade_anbernic
 	COMMENT "TMNT's and TMNT Arcade's PORTS files: build/bin/anbernic"
 	VERBATIM)

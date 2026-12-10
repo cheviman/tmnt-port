@@ -747,7 +747,12 @@ bool console_attach(const char *folder)
 	tmnt_board.dsw[2] = console_settings.dsw[2] | TMNT_DSW3_SERVICE;    /* (the test mode's switch off) */
 	console_settings.dsw[2] = tmnt_board.dsw[2];
 	console_correct_data();
-	return draw_load_font(folder);
+	{
+		const bool letters = draw_load_font(folder);
+		const bool splash = draw_load_splash(folder);
+
+		return letters && splash;
+	}
 }
 
 void console_overlay(console_picture *frame)

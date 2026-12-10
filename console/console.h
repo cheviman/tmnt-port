@@ -29,8 +29,9 @@ extern "C" {
 #define CONSOLE_PLAYERS 4
 
 /* Sets the console up, after game_reset and before the program runs: the DIP switches of the settings on the
-   board, and the overlay's letters (Kenney Mini, font.bmp in 'folder', with its separator; NULL: the current
-   folder). false when the letters are not there (the menus are then written with none) */
+   board, the overlay's letters (Kenney Mini, font.bmp in 'folder', with its separator; NULL: the current folder)
+   and the ChevimanPorts splash after the presentation (chevimanports.bmp, in 'folder' too). false when one of them
+   is not there (the letters then none, the splash black) */
 bool console_attach(const char *folder);
 
 /* The menus' actions, from any player's keys and game controller: the port hands those newly pressed at each

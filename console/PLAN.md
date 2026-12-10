@@ -146,7 +146,8 @@ OutRunners; **Splinter Way** is its modes of the port's own, a menu of its own, 
   it and light it (Sebas: not grey before them): the game's own objects (the turtles' slots) with their own walk
   (`turtle_animation_sets`, routine 1, state 0), stepped on and drawn by the game's sprite engine with area 0's
   palettes, drawn again by the console over the logo. Then the coin's sound (PCM effect 86; Sebas, after hearing
-  it and speech A2 in each other's place); START or attack skips it.
+  it and speech A2 in each other's place); START or attack skips it. After it the ChevimanPorts splash (Sebas,
+  10-12-2026), as sunset-port's.
 - **19, 11: the menu's screen.** The title's logo on its light blue, `title_turtles_slide_in` printing of the
   title's copyright lines only "© KONAMI 1989" (the game's text, its colour, a row higher than the title's: room
   under it), and "@cheviman" under it in small letters of the console's own (5 pixels high). The menu under the
@@ -706,3 +707,15 @@ are outrunners-port's: Winsock, POSIX, libnx).
   against the ring's 96 past 16:9's screen). Checked with the headless (the Konami code's AREA 5, Leonardo walking and
   attacking): in 16:9 and 20:9 the sedan comes in at the right edge and waits by the truck as in 4:3, nothing of it at
   the left, and drives off the same; 4:3 untouched (the console's version does nothing without WIDE's sides).
+- **The ChevimanPorts splash after the Konami presentation** (Sebas, 10-12-2026: "el splash de chevimanports que
+  hicimos en el sunset-port dps del logo de konami"): sunset-port's picture (console/art/chevimanports.bmp, 288 by 192)
+  at half its size, each pixel the four under it averaged, in the window's middle on black, 20 frames fading in, 120
+  whole and 20 fading out once the logo has faded (presentation.c's part 4; draw.c's draw_load_splash and draw_splash,
+  read with sunset-port's read_bmp, which font.bmp is read with now too). START or attack cuts it short; one that cut
+  the logo short leaves it out, and the menu comes after either. It is a picture beside the executable, like font.bmp:
+  console_attach loads it, from the .app's Resources on macOS and iOS, the game's romfs on the Switch (the .nsp's
+  pieces carry it and TMNT NSP puts it in the RomFS; the .nro has it in its romfs, with or without the pack), and on
+  Android out of the APK's assets into a folder of the app's own (console_pictures, sunset-port's apk_pictures), as
+  draw.c reads with fopen. The Windows package, the Linux and macOS packages (build/bin), the APK, the iOS app and
+  Anbernic's PORTS carry it; TMNT Arcade nothing. Checked with the console's headless: the logo has faded by frame 330,
+  the splash is up from 335 to 485, and the attract mode's page is open at 490.

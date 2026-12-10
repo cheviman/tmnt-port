@@ -19,8 +19,8 @@ What you need
 tmnt.zip, MAME's ROM set of Teenage Mutant Ninja Turtles (World 4 Players, version X), as MAME has it.
 Keep it beside the games, or drop it on the game's window when it asks for it; a folder rom beside the
 games with the set's files (or tmnt.zip) in it works too. Keep the games' pictures (font.bmp,
-input_prompts.bmp) beside them: the window that asks for the set and TMNT's menus write with them (on
-macOS they are inside the .apps).
+input_prompts.bmp, chevimanports.bmp) beside them: the window that asks for the set and TMNT's menus write
+with them, and TMNT shows the last after the Konami logo (on macOS they are inside the .apps).
 
 The first time a game starts it takes its assets out of the ROM set (a few seconds) and keeps them in
 the folder assets: beside the games on Windows, in ~/.local/share/TMNT on Linux, in

@@ -171,13 +171,13 @@ endif()
 set(TMNT_ANDROID_OUTPUTS "")
 
 # An APK's manifest, icon and assets, as aapt2 links them from the folder 'stage' (its res/ and assets/, which
-# 'commands' fill), then the game's files (in 'files') in and aligned: 'apk'
-function(tmnt_apk apk stage manifest files commands depends)
+# 'commands' fill; font.bmp and 'pictures' in assets/), then the game's files (in 'files') in and aligned: 'apk'
+function(tmnt_apk apk stage manifest files pictures commands depends)
 	add_custom_command(OUTPUT ${apk}
 		COMMAND ${CMAKE_COMMAND} -E rm -rf ${stage}
 		COMMAND ${CMAKE_COMMAND} -E make_directory ${stage}/assets
 		COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/ports/android/res ${stage}/res
-		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp ${stage}/assets
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp ${pictures} ${stage}/assets
 		${commands}
 		COMMAND ${TMNT_AAPT2} compile --dir ${stage}/res -o ${stage}/res.zip
 		COMMAND ${TMNT_AAPT2} link -o ${stage}/linked.apk -I ${TMNT_ANDROID_JAR} --manifest ${manifest}
@@ -186,15 +186,16 @@ function(tmnt_apk apk stage manifest files commands depends)
 			-A ${stage}/assets -0 assets ${stage}/res.zip    # (the pack stored: read in place, never unpacked)
 		COMMAND ${CMAKE_COMMAND} -E chdir ${files} ${TMNT_AAPT} add ${stage}/linked.apk classes.dex ${TMNT_APK_LIBRARIES}
 		COMMAND ${TMNT_ZIPALIGN} -p -f 4 ${stage}/linked.apk ${apk}
-		DEPENDS ${manifest} ${TMNT_ANDROID_RES} ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp ${files}/classes.dex
+		DEPENDS ${manifest} ${TMNT_ANDROID_RES} ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp ${pictures} ${files}/classes.dex
 			${TMNT_APK_LIBRARIES_IN_FILES} ${depends}
 		COMMENT "The APK: ${apk}"
 		VERBATIM)
 endfunction()
 
 # A game of Android: its libmain.so ('target', the window port's main.c and 'sources' besides), its manifest
-# ('package', 'label'), its base APK (build/bin/android/'base'-base.apk) and this computer's ('debug'-debug.apk)
-function(tmnt_android_game target program base debug package label)
+# ('package', 'label'), its base APK (build/bin/android/'base'-base.apk) and this computer's ('debug'-debug.apk),
+# both with 'pictures' in their assets (the console version's splash)
+function(tmnt_android_game target program base debug package label pictures)
 	tmnt_android_library(${target} ${program} ${ARGN})
 
 	set(TMNT_ANDROID_PACKAGE ${package})
@@ -231,7 +232,7 @@ function(tmnt_android_game target program base debug package label)
 	# its base APK, for TMNT APK (ports/android/apk), which puts the player's assets pack in it (and their icon,
 	# ic_launcher_own.xml and the picture in ic_launcher_art's place), and signs it: no pack, no signature
 	set(base_apk ${TMNT_BIN_DIR}/android/${base}-base.apk)
-	tmnt_apk(${base_apk} ${TMNT_APK_WORK}/${base}/base ${manifest} ${files} "" "")
+	tmnt_apk(${base_apk} ${TMNT_APK_WORK}/${base}/base ${manifest} ${files} "${pictures}" "" "")
 
 	# this computer's own: its assets pack, its icon (TMNT_ANDROID_ICON, as TMNT APK puts it) and the debug key
 	set(stage ${TMNT_APK_WORK}/${base}/player)
@@ -253,7 +254,7 @@ function(tmnt_android_game target program base debug package label)
 				${stage}/res/mipmap-anydpi-v26/ic_launcher.xml)
 		list(APPEND extra_files ${TMNT_ANDROID_ICON})
 	endif()
-	tmnt_apk(${TMNT_APK_WORK}/${base}/player.apk ${stage} ${manifest} ${files} "${extra}" "${extra_files}")
+	tmnt_apk(${TMNT_APK_WORK}/${base}/player.apk ${stage} ${manifest} ${files} "${pictures}" "${extra}" "${extra_files}")
 	set(debug_apk ${TMNT_BIN_DIR}/android/${debug}-debug.apk)    # (not TMNT APK's own)
 	add_custom_command(OUTPUT ${debug_apk}
 		COMMAND ${TMNT_WITH_JAVA} ${TMNT_APKSIGNER} sign --ks ${TMNT_KEYSTORE} --ks-pass pass:android
@@ -264,7 +265,8 @@ function(tmnt_android_game target program base debug package label)
 	set(TMNT_ANDROID_OUTPUTS ${TMNT_ANDROID_OUTPUTS} ${base_apk} ${debug_apk} PARENT_SCOPE)
 endfunction()
 
-tmnt_android_game(tmnt_android tmnt_console_game tmnt TMNT io.github.cheviman.tmnt "TMNT" ports/sdl/controls.c)
+tmnt_android_game(tmnt_android tmnt_console_game tmnt TMNT io.github.cheviman.tmnt "TMNT"
+	${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp ports/sdl/controls.c)
 tmnt_android_game(tmnt_arcade_android ${TMNT_WINDOW_PROGRAM} tmnt-arcade TMNT-Arcade io.github.cheviman.tmnt.arcade
-	"TMNT Arcade")
+	"TMNT Arcade" "")
 add_custom_target(tmnt_apks ALL DEPENDS ${TMNT_ANDROID_OUTPUTS})

@@ -206,6 +206,8 @@ int draw_centred_x(const console_picture *frame, int width);
 
 /* Kenney Mini (font.bmp): loaded from 'folder'; its line's height */
 bool draw_load_font(const char *folder);
+bool draw_load_splash(const char *folder);    /* chevimanports.bmp */
+void draw_splash(console_picture *frame, int brightness);    /* 0-256, in the window's middle on black */
 #define FONT_HEIGHT 10         /* a capital's: the lit rows of the font's cells */
 
 /* A line of text at x, y (its top), 'scale' times, in 0x00RRGGBB with a shadow under it; its width */

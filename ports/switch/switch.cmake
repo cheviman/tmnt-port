@@ -73,18 +73,26 @@ set(TMNT_SWITCH_PACK ${TMNT_BIN_DIR}/tmnt.assets)
 set(TMNT_SWITCH_OUTPUTS "")
 
 # A game of the Switch: its executable (the window port's main.c, 'sources' besides), and in build/bin/switch/'folder'
-# its .nsp's pieces, which the computer's TMNT NSP puts together with the player's assets and keys; its .nro where
-# this build has the pack
-function(tmnt_switch_game target name folder title_id program)
+# its .nsp's pieces (with 'pictures', which the game reads in its romfs: the console version's splash), which the
+# computer's TMNT NSP puts together with the player's assets and keys; its .nro (the pictures in its romfs, and the
+# assets pack with them where this build has it), as sunset-port's
+function(tmnt_switch_game target name folder title_id program pictures)
 	add_executable(${target} ports/sdl/main.c ${ARGN})
 	target_link_libraries(${target} PRIVATE ${program} tmnt_extract ${TMNT_SWITCH_SDL})
 	target_compile_definitions(${target} PRIVATE TMNT_HANDHELD TMNT_SCREEN_WIDE TMNT_SYSTEM_EXIT)
 	set_target_properties(${target} PROPERTIES SUFFIX ".elf")
 
 	set(out ${TMNT_BIN_DIR}/switch/${folder})
+	set(romfs ${CMAKE_BINARY_DIR}/switch/${folder}_romfs)
 	set(TMNT_SWITCH_NAME ${name})
 	set(TMNT_SWITCH_TITLE_ID ${title_id})
 	configure_file(${CMAKE_SOURCE_DIR}/ports/switch/npdm.json.in ${CMAKE_BINARY_DIR}/switch/${folder}.json @ONLY)
+	set(copies "")
+	set(romfs_copies COMMAND ${CMAKE_COMMAND} -E rm -rf ${romfs} COMMAND ${CMAKE_COMMAND} -E make_directory ${romfs})
+	foreach(picture IN LISTS pictures)
+		list(APPEND copies COMMAND ${CMAKE_COMMAND} -E copy_if_different ${picture} ${out})
+		list(APPEND romfs_copies COMMAND ${CMAKE_COMMAND} -E copy_if_different ${picture} ${romfs})
+	endforeach()
 	add_custom_command(OUTPUT ${out}/main ${out}/main.npdm ${out}/control.nacp ${out}/icon.jpg
 		COMMAND ${CMAKE_COMMAND} -E make_directory ${out}
 		COMMAND ${TMNT_NACPTOOL} --create ${name} "Sebastian Toyos" ${PROJECT_VERSION} ${out}/control.nacp
@@ -92,38 +100,42 @@ function(tmnt_switch_game target name folder title_id program)
 		COMMAND ${TMNT_ELF2NSO} $<TARGET_FILE:${target}> ${out}/main
 		COMMAND ${TMNT_NPDMTOOL} ${CMAKE_BINARY_DIR}/switch/${folder}.json ${out}/main.npdm
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TMNT_SWITCH_ICON} ${out}/icon.jpg
-		DEPENDS ${target} ${TMNT_SWITCH_ICON} ${CMAKE_SOURCE_DIR}/ports/switch/npdm.json.in
+		${copies}
+		DEPENDS ${target} ${TMNT_SWITCH_ICON} ${CMAKE_SOURCE_DIR}/ports/switch/npdm.json.in ${pictures}
 		COMMENT "${name}: the .nsp's pieces (main, main.npdm, control.nacp, icon.jpg)"
 		VERBATIM)
 	set(outputs ${out}/main ${out}/main.npdm)
-	if(NOT EXISTS ${TMNT_SWITCH_PACK})
+	if(EXISTS ${TMNT_SWITCH_PACK})
+		set(nro ${out}/${folder}.nro)
+		list(APPEND romfs_copies COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TMNT_SWITCH_PACK} ${romfs})
+		set(pack_dependency ${TMNT_SWITCH_PACK})
+		set(comment "${name}.nro with the assets pack in its romfs (the player's own: never shared)")
+	else()
 		# the .nro without a pack (the release's: the game takes the assets out of tmnt.zip on the SD card), in
 		# build/bin/switch-nro, apart from the .nsp's pieces the computers' packages carry
 		set(nro ${TMNT_BIN_DIR}/switch-nro/${name}.nro)
-		add_custom_command(OUTPUT ${nro}
-			COMMAND ${CMAKE_COMMAND} -E make_directory ${TMNT_BIN_DIR}/switch-nro
-			COMMAND ${TMNT_ELF2NRO} $<TARGET_FILE:${target}> ${nro} --icon=${TMNT_SWITCH_ICON} --nacp=${out}/control.nacp
-			DEPENDS ${target} ${out}/control.nacp ${TMNT_SWITCH_ICON}
-			COMMENT "${name}.nro without an assets pack"
-			VERBATIM)
-		list(APPEND outputs ${nro})
-	else()
-		set(romfs ${CMAKE_BINARY_DIR}/switch/${folder}_romfs)
-		add_custom_command(OUTPUT ${out}/${folder}.nro
-			COMMAND ${CMAKE_COMMAND} -E make_directory ${romfs}
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TMNT_SWITCH_PACK} ${romfs}
-			COMMAND ${TMNT_ELF2NRO} $<TARGET_FILE:${target}> ${out}/${folder}.nro --icon=${TMNT_SWITCH_ICON}
-				--nacp=${out}/control.nacp --romfsdir=${romfs}
-			DEPENDS ${target} ${TMNT_SWITCH_PACK} ${out}/control.nacp ${TMNT_SWITCH_ICON}
-			COMMENT "${name}.nro with the assets pack in its romfs (the player's own: never shared)"
-			VERBATIM)
-		list(APPEND outputs ${out}/${folder}.nro)
+		list(PREPEND romfs_copies COMMAND ${CMAKE_COMMAND} -E make_directory ${TMNT_BIN_DIR}/switch-nro)
+		set(pack_dependency "")
+		set(comment "${name}.nro without an assets pack")
 	endif()
+	set(romfs_option "")    # (the arcade's without a pack: nothing of its own to carry)
+	if(pictures OR pack_dependency)
+		set(romfs_option --romfsdir=${romfs})
+	endif()
+	add_custom_command(OUTPUT ${nro}
+		${romfs_copies}
+		COMMAND ${TMNT_ELF2NRO} $<TARGET_FILE:${target}> ${nro} --icon=${TMNT_SWITCH_ICON} --nacp=${out}/control.nacp
+			${romfs_option}
+		DEPENDS ${target} ${out}/control.nacp ${TMNT_SWITCH_ICON} ${pictures} ${pack_dependency}
+		COMMENT "${comment}"
+		VERBATIM)
+	list(APPEND outputs ${nro})
 	set(TMNT_SWITCH_OUTPUTS ${TMNT_SWITCH_OUTPUTS} ${outputs} PARENT_SCOPE)
 endfunction()
 
-tmnt_switch_game(tmnt_switch "TMNT" tmnt 0500544d4e540000 tmnt_console_game ports/sdl/controls.c)
-tmnt_switch_game(tmnt_arcade_switch "TMNT Arcade" tmnt-arcade 0500544d4e541000 ${TMNT_WINDOW_PROGRAM})
+tmnt_switch_game(tmnt_switch "TMNT" tmnt 0500544d4e540000 tmnt_console_game
+	${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp ports/sdl/controls.c)
+tmnt_switch_game(tmnt_arcade_switch "TMNT Arcade" tmnt-arcade 0500544d4e541000 ${TMNT_WINDOW_PROGRAM} "")
 if(NOT EXISTS ${TMNT_SWITCH_PACK})
 	message(STATUS "No assets pack at ${TMNT_SWITCH_PACK}: the .nro without one (build/bin/switch-nro)")
 endif()

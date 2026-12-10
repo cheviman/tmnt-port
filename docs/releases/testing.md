@@ -8,6 +8,8 @@ Players) beside the game, and it takes its assets out of it the first time it st
 
 - **WIDE, the car street's parked car** (issue 32, area 3-2): the blue car that drives off no longer shows over the
   green truck before it moves; it waits beside it, as in 4:3.
+- **The ChevimanPorts splash** after the Konami logo, as in Sunset Riders Most Wanted Edition: it fades in and out
+  before the menu; START or attack skips it. On every platform: tell if it stays black where you play.
 
 The game is free, and stays free. To support the decompilations and the ports, and have a say in what comes
 next: [patreon.com/ChevimanPorts](https://www.patreon.com/ChevimanPorts). Entirely optional.
