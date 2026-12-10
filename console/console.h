@@ -29,8 +29,9 @@ extern "C" {
 #define CONSOLE_PLAYERS 4
 
 /* Sets the console up, after game_reset and before the program runs: the DIP switches of the settings on the
-   board, and the overlay's letters (Kenney Mini, font.bmp in 'folder', with its separator; NULL: the current
-   folder). false when the letters are not there (the menus are then written with none) */
+   board, the overlay's letters (Kenney Mini, font.bmp in 'folder', with its separator; NULL: the current folder)
+   and the ChevimanPorts splash after the presentation (chevimanports.bmp, in 'folder' too). false when one of them
+   is not there (the letters then none, the splash black) */
 bool console_attach(const char *folder);
 
 /* The menus' actions, from any player's keys and game controller: the port hands those newly pressed at each
@@ -212,6 +213,8 @@ typedef struct
 	bool coins;            /* OPTIONS > COINS: the ARCADE game with coins (console_coins_on); off, free play */
 	uint8_t dsw[3];        /* the DIP switches as the board has them (active low), tmnt/machine.h */
 	char name[CONSOLE_NAME_LENGTH + 1];    /* LAN > NAME: this device's player's, as the rooms show it */
+	bool lan_free_play;    /* MULTIPLAYER > CONTINUES: FREE PLAY in the rooms this device hosts (players' issue 29);
+	                          off, Splinter Way's 3 */
 	bool changed;
 } console_settings_t;
 

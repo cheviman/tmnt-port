@@ -56,8 +56,9 @@ set(SDL_HIDAPI OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(SDL3)
 
 # the apps' resources, which Xcode copies into each bundle (compiling the launch screen and the asset catalog): the
-# letters of the touch controls and the menus, the launch screen, the icon
-set(TMNT_IOS_RESOURCES ports/sdl/font/font.bmp ports/ios/LaunchScreen.storyboard ports/ios/Assets.xcassets)
+# letters of the touch controls and the menus, the launch screen, the icon, the console version's splash
+set(TMNT_IOS_RESOURCES ports/sdl/font/font.bmp ports/ios/LaunchScreen.storyboard ports/ios/Assets.xcassets
+	console/art/chevimanports.bmp)
 set_source_files_properties(${TMNT_IOS_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 set(TMNT_IOS_OUTPUTS "")

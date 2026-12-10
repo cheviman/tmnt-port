@@ -146,7 +146,8 @@ OutRunners; **Splinter Way** is its modes of the port's own, a menu of its own, 
   it and light it (Sebas: not grey before them): the game's own objects (the turtles' slots) with their own walk
   (`turtle_animation_sets`, routine 1, state 0), stepped on and drawn by the game's sprite engine with area 0's
   palettes, drawn again by the console over the logo. Then the coin's sound (PCM effect 86; Sebas, after hearing
-  it and speech A2 in each other's place); START or attack skips it.
+  it and speech A2 in each other's place); START or attack skips it. After it the ChevimanPorts splash (Sebas,
+  10-12-2026), as sunset-port's.
 - **19, 11: the menu's screen.** The title's logo on its light blue, `title_turtles_slide_in` printing of the
   title's copyright lines only "© KONAMI 1989" (the game's text, its colour, a row higher than the title's: room
   under it), and "@cheviman" under it in small letters of the console's own (5 pixels high). The menu under the
@@ -694,3 +695,43 @@ are outrunners-port's: Winsock, POSIX, libnx).
   natural ends like the sewer's ripples, a rocket soldier hit and dying, and an oil drum's blast. 4:3's state hashes
   were identical in every area for 25000 frames each; WIDE's were identical in areas 0 to 4 and 9, changed in 5 to 8
   by the places named, and the arcade's 18 scenarios were identical.
+- **WIDE, the car street's parked car** (issue 32, on the Switch: "the moving car appearing above the other cars just
+  right before it moves", area 3-2): the sedan that drives off (kind 35, parked_car) is a picture of 22 by 14 tiles
+  drawn into layer A at the ring's pixels 320 to 495 with the layer's x at 0, then kept with the object by that x
+  (parked_car_follow_object: the object's screen x plus the layer's x stays what it was at the draw). The game draws it
+  a frame after it puts the object in its margin past the board's right edge, at the screen's x 446; WIDE puts the
+  scenery in earlier (put_scenery_early: at 493 in 16:9, 533 in 20:9), and the picture stood 47 or 87 pixels left of
+  its place, over the green truck, until it drove off. wide.c's parked_car_draw (console/replaced.txt) keeps the game's
+  sum with the object where it stands, and parked_car_window draws layer A, which holds the car alone on that street,
+  only where the picture is while the car is there (its other turn of the ring would show in the left side: 176 pixels
+  against the ring's 96 past 16:9's screen). Checked with the headless (the Konami code's AREA 5, Leonardo walking and
+  attacking): in 16:9 and 20:9 the sedan comes in at the right edge and waits by the truck as in 4:3, nothing of it at
+  the left, and drives off the same; 4:3 untouched (the console's version does nothing without WIDE's sides).
+- **The ChevimanPorts splash after the Konami presentation** (Sebas, 10-12-2026: "el splash de chevimanports que
+  hicimos en el sunset-port dps del logo de konami"): sunset-port's picture (console/art/chevimanports.bmp, 288 by 192)
+  at half its size, each pixel the four under it averaged, in the window's middle on black, 20 frames fading in, 120
+  whole and 20 fading out once the logo has faded (presentation.c's part 4; draw.c's draw_load_splash and draw_splash,
+  read with sunset-port's read_bmp, which font.bmp is read with now too). START or attack cuts it short; one that cut
+  the logo short leaves it out, and the menu comes after either. It is a picture beside the executable, like font.bmp:
+  console_attach loads it, from the .app's Resources on macOS and iOS, the game's romfs on the Switch (the .nsp's
+  pieces carry it and TMNT NSP puts it in the RomFS; the .nro has it in its romfs, with or without the pack), and on
+  Android out of the APK's assets into a folder of the app's own (console_pictures, sunset-port's apk_pictures), as
+  draw.c reads with fopen. The Windows package, the Linux and macOS packages (build/bin), the APK, the iOS app and
+  Anbernic's PORTS carry it; TMNT Arcade nothing. Checked with the console's headless: the logo has faded by frame 330,
+  the splash is up from 335 to 485, and the attract mode's page is open at 490.
+- **MULTIPLAYER > CONTINUES, a room's FREE PLAY** (players' issue 29: "The online multiplayer has continues capped
+  with no way to continue once they are gone"; Sebas, 10-12-2026: "en el home del multiplayer, para que la partida
+  tenga esa feature", and "es parte del proyecto de multiplayer-lan ... nos puede beneficiar a todos los proyectos"):
+  the LAN game is Splinter Way's NORMAL, 3 continues a player. MULTIPLAYER's page has CONTINUES under NAME, 3 or FREE
+  PLAY (console_settings.lan_free_play, tmnt.ini's lan_free_play), for the rooms this device hosts. arcade-lan 0.4.0
+  (f2615e1) carries a room's FREE PLAY: lan_set_free_play, the host's, in its beacon (lan_room's free_play: JOIN lists
+  the room as "HOST 1 OF 4 FREE PLAY") and in its game's START (lan_free_play, every device's the same), a byte after
+  their own fields that a library before it does not read (the protocol still 2). lan.c gives it before HOST and
+  START and takes the game's at console_lan_begin (room_free_play reads a room's before game.h, whose free_play is the
+  game's RAM); console.c's start_open brings a turtle in at a START whatever its continues in a LAN game with it
+  (console_lan_free_play). LAN_GAME_VERSION 2: a device of 1, which would keep to 3 and go out of step, does not see
+  the rooms. Checked: arcade-lan's tests (the room's FREE PLAY in its beacon, the game's on its three devices from its
+  START, none where the host set none; the linked test as before), the 18 scenarios identical, and two headless on
+  this computer at 60 frames a second: the host's CONTINUES FREE PLAY and HOST, the guest's JOIN listing the room
+  with FREE PLAY, Leonardo and Donatello idle in area 0 with START every 200 frames: both came back after their
+  third continue, 6 credits each by frame 42000 (the cap was 4), both devices' 43997 LAN frames with the same hashes.

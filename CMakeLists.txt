@@ -5,7 +5,7 @@
 # Modified:    04-11-2026
 # Author:      Sebastian Toyos
 cmake_minimum_required(VERSION 3.20)
-project(tmnt VERSION 1.1.2 LANGUAGES C CXX)    # (the port's release: TMNT's OPTIONS shows it)
+project(tmnt VERSION 1.1.3 LANGUAGES C CXX)    # (the port's release: TMNT's OPTIONS shows it)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -141,7 +141,8 @@ if(TMNT_DECOMPILED AND TMNT_SOUND_PROGRAM)
 	# The console version (TMNT, console/PLAN.md): the same game with the console's own versions of the functions
 	# console/replaced.txt lists (console/*.c, TMNT_CONSOLE: their originals are the decompiled C's
 	# CONSOLE_ORIGINAL definitions), and a headless build of it for scripted checks (its menus' actions and its
-	# frames as pictures). It writes its menus with Kenney Mini, font.bmp beside it
+	# frames as pictures). It writes its menus with Kenney Mini, font.bmp beside it, and shows the ChevimanPorts
+	# splash after its Konami presentation, chevimanports.bmp beside it too (console/art, sunset-port's)
 	file(GLOB TMNT_CONSOLE_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/console/*.c)
 	add_library(tmnt_console_game STATIC runtime/src/game_program.c runtime/src/tasks.c runtime/src/board_game.c
 		runtime/src/game.c runtime/src/assets_pack.c ${TMNT_DECOMPILED} ${TMNT_CONSOLE_SOURCES})
@@ -174,7 +175,7 @@ if(TMNT_DECOMPILED AND TMNT_SOUND_PROGRAM)
 		target_link_libraries(tmnt_console_headless PRIVATE tmnt_console_game)
 		add_custom_command(TARGET tmnt_console_headless POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
-				$<TARGET_FILE_DIR:tmnt_console_headless>)
+				${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp $<TARGET_FILE_DIR:tmnt_console_headless>)
 	endif()
 endif()
 
@@ -274,7 +275,7 @@ elseif(TMNT_WINDOW_PROGRAM)
 			MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION} MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION})
 		# (its pictures beside it; in the .app's Resources on macOS, where SDL_GetBasePath finds them)
 		set_source_files_properties(ports/sdl/font/font.bmp ports/sdl/prompts/input_prompts.bmp
-			ports/sdl/icon/tmnt.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+			console/art/chevimanports.bmp ports/sdl/icon/tmnt.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 		if(NOT APPLE)
 			add_custom_command(TARGET tmnt POST_BUILD
 				COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
@@ -327,10 +328,12 @@ elseif(TMNT_WINDOW_PROGRAM)
 		# the console version beside it, "TMNT" its executable and its window (console/PLAN.md): the same window
 		# port with the console's menus, its settings in tmnt.ini and its controls in controls.ini beside it
 		# (ports/sdl/controls.c), OPTIONS > CONTROLS drawing the keys and buttons with Kenney's Input Prompts Pixel
-		# (CC0, ports/sdl/prompts), a picture beside the executable
+		# (CC0, ports/sdl/prompts), and the ChevimanPorts splash after the presentation (console/art), pictures beside
+		# the executable
 		if(TARGET tmnt_console_game)
 			add_executable(tmnt_console WIN32 MACOSX_BUNDLE ports/sdl/main.c ports/sdl/first_run.c
-				ports/sdl/letters.c ports/sdl/controls.c ports/sdl/font/font.bmp ports/sdl/prompts/input_prompts.bmp)
+				ports/sdl/letters.c ports/sdl/controls.c ports/sdl/font/font.bmp ports/sdl/prompts/input_prompts.bmp
+				console/art/chevimanports.bmp)
 			target_link_libraries(tmnt_console PRIVATE tmnt_console_game tmnt_extract tmnt_controller_db ${TMNT_SDL})
 			set_target_properties(tmnt_console PROPERTIES OUTPUT_NAME "TMNT"
 				MACOSX_BUNDLE_BUNDLE_NAME "TMNT" MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.tmnt
@@ -338,7 +341,8 @@ elseif(TMNT_WINDOW_PROGRAM)
 			if(NOT APPLE)
 				add_custom_command(TARGET tmnt_console POST_BUILD
 					COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
-						${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp $<TARGET_FILE_DIR:tmnt_console>)
+						${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp ${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp
+						$<TARGET_FILE_DIR:tmnt_console>)
 			endif()
 			if(WIN32 AND NOT TMNT_STATIC_SDL)
 				add_custom_command(TARGET tmnt_console POST_BUILD
@@ -409,8 +413,8 @@ elseif(TMNT_WINDOW_PROGRAM)
 
 		# The Windows package (tmnt_package): what a player downloads, build/package/tmnt-windows-x64.zip, a folder
 		# tmnt with TMNT Arcade.exe and TMNT.exe, the console version (SDL and the C runtime inside them), and the
-		# font.bmp they write with, the keys' and buttons' pictures of TMNT's CONTROLS (input_prompts.bmp), the
-		# package's README.txt (docs/package), the project's LICENSE.txt, and licenses/ with the terms of what is in
+		# font.bmp they write with, the keys' and buttons' pictures of TMNT's CONTROLS (input_prompts.bmp), TMNT's
+		# ChevimanPorts splash (chevimanports.bmp), the package's README.txt (docs/package), the project's LICENSE.txt, and licenses/ with the terms of what is in
 		# it or what it follows: MAME's and ymfm's (the board's video and sound), arcade-lan's (TMNT's LAN game),
 		# SDL's, SDL_GameControllerDB's and Kenney's. The two games alone (Sebas, 09-11-2026: the devices in
 		# packages of their own, with their makers: the CI's devices job, ports/pack_devices.py). Nothing of the ROM
@@ -430,7 +434,7 @@ elseif(TMNT_WINDOW_PROGRAM)
 				COMMAND ${CMAKE_COMMAND} -E make_directory ${TMNT_PACKED}/licenses
 				COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:tmnt> $<TARGET_FILE:tmnt_console>
 					${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp ${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp
-					${TMNT_PACKED}
+					${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp ${TMNT_PACKED}
 				COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/README.txt ${TMNT_PACKED}/README.txt
 				COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/LICENSE ${TMNT_PACKED}/LICENSE.txt
 				COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/licenses/MAME.txt

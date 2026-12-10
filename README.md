@@ -46,7 +46,7 @@ Windows, macOS and Linux):
 What a tool makes has the game's data in it: it is yours alone, never share it. Each package's `README.txt` says how.
 
 The pre-release **testing**, in the releases too, has the next release's changes for the players to try before it comes
-out: made again at each change from the branch `testing`, TMNT's OPTIONS showing which (`V1.1.2-TEST1`). It may
+out: made again at each change from the branch `testing`, TMNT's OPTIONS showing which (`V1.1.3-TEST1`). It may
 not work yet; what you find goes in the issues.
 
 ## The console version
@@ -90,7 +90,8 @@ not work yet; what you find goes in the issues.
 Up to four computers play one game on the same local network, a turtle each:
 
 1. MULTIPLAYER > NAME: your name, as the rooms show it.
-2. One computer picks HOST.
+2. One computer picks HOST. Its MULTIPLAYER > CONTINUES is the room's: 3 a player, as SPLINTER WAY's, or FREE PLAY,
+   no end to them (JOIN shows FREE PLAY by the room).
 3. The others pick JOIN, and the room.
 4. The host's START begins the game on all of them, with the host's settings.
 

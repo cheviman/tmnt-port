@@ -600,7 +600,8 @@ int main(int argc, char **argv)
 
 		snprintf(folder, sizeof(folder), "%.*s", last ? (int)(last - argv[0] + 1) : 0, argv[0]);
 		if (!console_attach(folder))
-			fprintf(stderr, "%sfont.bmp cannot be read: the menus have no letters\n", folder);
+			fprintf(stderr, "%sfont.bmp or chevimanports.bmp cannot be read: the menus' letters or the splash left out\n",
+				folder);
 	}
 #endif
 	if (script_path)

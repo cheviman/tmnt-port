@@ -19,8 +19,8 @@ What you need
 tmnt.zip, MAME's ROM set of Teenage Mutant Ninja Turtles (World 4 Players, version X), as MAME has it.
 Keep it beside the games, or drop it on the game's window when it asks for it; a folder rom beside the
 games with the set's files (or tmnt.zip) in it works too. Keep the games' pictures (font.bmp,
-input_prompts.bmp) beside them: the window that asks for the set and TMNT's menus write with them (on
-macOS they are inside the .apps).
+input_prompts.bmp, chevimanports.bmp) beside them: the window that asks for the set and TMNT's menus write
+with them, and TMNT shows the last after the Konami logo (on macOS they are inside the .apps).
 
 The first time a game starts it takes its assets out of the ROM set (a few seconds) and keeps them in
 the folder assets: beside the games on Windows, in ~/.local/share/TMNT on Linux, in
@@ -70,9 +70,10 @@ The menu under the title's logo:
   crossed to its boss on its own; 5 lives and no continues) and RONIN (one player alone against the enemies
   of four).
 - MULTIPLAYER: a game of up to four computers on the same network, one player each. HOST makes a room, JOIN
-  finds the rooms and joins one, NAME is the name the room shows. The host's START begins the game on
-  every computer, with the host's switches and picture. The first time, your system may ask whether
-  TMNT may use the network: allow it on private networks.
+  finds the rooms and joins one, NAME is the name the room shows, CONTINUES the rooms you host: 3 a player
+  or FREE PLAY, no end to them. The host's START begins the game on every computer, with the host's
+  switches, picture and continues. The first time, your system may ask whether TMNT may use the network:
+  allow it on private networks.
 - OPTIONS: the cabinet's switches, COINS, the region, the controls of each player, the picture (its size, the
   pixels, INTEGER SCALE: the pixels all the same size; WIDE: 16:10 as the Steam Deck's screen, 16:9 or 20:9;
   VSYNC, each frame at the screen's refresh; PRESS START under the boxes blinking, still or off), the

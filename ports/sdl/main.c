@@ -1519,11 +1519,12 @@ static void save_settings(void)
 	if (script || !settings_path[0] || console_lan_playing() || (output = fopen(settings_path, "w")) == NULL)
 		return;    /* (a LAN game's: the host's settings, not this device's) */
 	fprintf(output, "window_scale=%d\nfull_screen=%d\npixels=%s\ninteger_scale=%d\nwide=%s\nvsync=%d\nvolume=%d\n"
-		"fps=%d\npress_start=%s\nregion=%d\ncoins=%d\ndsw1=%02X\ndsw2=%02X\ndsw3=%02X\nname=%s\n", settings->window_scale,
+		"fps=%d\npress_start=%s\nregion=%d\ncoins=%d\ndsw1=%02X\ndsw2=%02X\ndsw3=%02X\nlan_free_play=%d\nname=%s\n",
+		settings->window_scale,
 		settings->full_screen, console_pixel_names[settings->pixels], settings->integer_scale,
 		console_wide_names[settings->wide], settings->vsync, settings->volume, settings->fps,
 		console_press_start_names[settings->press_start], settings->region, settings->coins, settings->dsw[0],
-		settings->dsw[1], settings->dsw[2], settings->name);
+		settings->dsw[1], settings->dsw[2], settings->lan_free_play, settings->name);
 	fclose(output);
 }
 
@@ -1553,6 +1554,8 @@ static void load_settings(void)
 			settings->fps = number != 0;
 		else if (sscanf(line, "coins=%d", &number) == 1)
 			settings->coins = number != 0;
+		else if (sscanf(line, "lan_free_play=%d", &number) == 1)
+			settings->lan_free_play = number != 0;
 		else if (sscanf(line, "vsync=%d", &number) == 1)
 			settings->vsync = number != 0;
 		else if (sscanf(line, "integer_scale=%d", &number) == 1)
@@ -1765,6 +1768,47 @@ static char *saves_folder(void)
 	return SDL_GetPrefPath("", "TMNT");
 #endif
 }
+
+#ifdef TMNT_CONSOLE
+/* The folder of the console's pictures (font.bmp, the ChevimanPorts splash), with its separator, or NULL: beside the
+   executable (in the .app's Resources on macOS and iOS); in the game's romfs on the Switch (the .nsp's or the .nro's
+   own files); on Android out of the APK, as console/draw.c reads them with fopen, which does not reach the APK's
+   assets: copied into a folder of the app's own, apart from the assets' names, so the next APK's are read again
+   (sunset-port's apk_pictures) */
+static const char *console_pictures(void)
+{
+#ifdef __SWITCH__
+	return "romfs:/";
+#elif defined(__ANDROID__)
+	static const char *const names[] = { "font.bmp", "chevimanports.bmp" };
+	static char folder[1100];
+	char *own = SDL_GetPrefPath("", "TMNT");
+
+	if (!own)
+		return NULL;
+	snprintf(folder, sizeof(folder), "%spictures/", own);
+	SDL_free(own);
+	if (!SDL_CreateDirectory(folder))
+		return folder;
+	for (size_t index = 0; index < SDL_arraysize(names); index++)
+	{
+		char picture[1200];
+		size_t size = 0;
+		void *bytes = SDL_LoadFile(names[index], &size);    /* (a relative path: the APK's assets) */
+
+		if (bytes)
+		{
+			snprintf(picture, sizeof(picture), "%s%s", folder, names[index]);
+			SDL_SaveFile(picture, bytes, size);
+			SDL_free(bytes);
+		}
+	}
+	return folder;
+#else
+	return SDL_GetBasePath();
+#endif
+}
+#endif
 
 /* The log into FILE_NAME.log in 'folder' (with its separator), the last runs' moved before it to FILE_NAME.1.log and
    FILE_NAME.2.log, the older ones dropped (simpsons-port's) */
@@ -2313,11 +2357,13 @@ int main(int argc, char **argv)
 	}
 #ifdef TMNT_CONSOLE
 	{
-		/* (the menus' letters beside the executable) */
+		/* (the menus' letters and the splash beside the executable; CONTROLS' pictures) */
 		const char *base = SDL_GetBasePath();
+		const char *pictures = console_pictures();
 
-		if (!console_attach(base))
-			fprintf(stderr, "%sfont.bmp cannot be read: the menus have no letters\n", base ? base : "");
+		if (!console_attach(pictures))
+			fprintf(stderr, "%sfont.bmp or chevimanports.bmp cannot be read: the menus' letters or the splash left "
+				"out\n", pictures ? pictures : "");
 		load_prompts(base);
 		apply_settings();
 	}

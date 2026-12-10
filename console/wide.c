@@ -614,6 +614,65 @@ static bool highway_car_window(int x, int *first, int *last)
 	return true;
 }
 
+/* The car street's parked car (kind 35, issue #32: "the moving car appearing above the other cars just right before it
+   moves"): its picture, a sedan of 22 by 14 tiles, is drawn into layer A at the ring's pixels 320 to 495
+   (tile_block_places' place 5) with the layer's x at 0, and kept with the object by that x after it (parked_car_follow_object:
+   the object's screen x plus the layer's x stays what it was at the draw). The game draws it a frame after it puts
+   the object in its margin past the board's right edge, at the screen's x 446: the picture then sits by the object's
+   piece of wall, at the green truck's back. WIDE puts the object in earlier, past the wider screen's edge (the
+   scenery put in early: 493 in 16:9, 533 in 20:9), and the picture drawn at the same pixels of the ring stood 47 or
+   87 pixels to the left of its place, over the truck, until it drove off. The console's parked_car_draw keeps the
+   game's sum with the object where it stands; the ring's 512 then show the picture's other turn in the wider
+   screen's left side as it comes (176 pixels, the ring's 96 past 16:9's screen), so layer A, which holds the car
+   alone on that street, is drawn only where the picture is while the car is there */
+#define PARKED_CAR_KIND     0x35u
+#define PARKED_CAR_DRAWN_X  446    /* (the object's screen x as the game draws the picture: its sum with the layer's x) */
+#define PARKED_CAR_PIXEL    320    /* (the picture's first pixel in layer A's ring, and its width) */
+#define PARKED_CAR_PIXELS   176
+#define PARKED_CAR_DRAWN    2u     /* (the object's routine once the picture is drawn: parked_car_wait) */
+#define PARKED_CAR_PLACE    24     /* (the picture's left less the object's x on the board, at the draw) */
+
+void parked_car_draw(uint32_t object)
+{
+	int left, right;
+
+	original_parked_car_draw(object);
+	console_wide_sides(&left, &right);
+	if (!left && !right)
+		return;
+	OBJECT(object)->parked_car.scroll_x = (uint16_t)((PARKED_CAR_DRAWN_X - (int16_t)OBJECT(object)->screen_x) & 0x1FF);
+	parked_car_set_scroll(object);
+}
+
+static bool parked_car_window(int left, int right, int *first, int *last)
+{
+	if ((!left && !right) || console.page != PAGE_GAME || menu_page_wide() || exit_picture()
+		|| (scene != SCENE_PLAY && scene != SCENE_CONTINUE))
+		return false;
+	for (int slot = 0; slot < OBJECTS; slot++)
+	{
+		const uint32_t object = OBJECT_ADDRESS(slot);
+
+		if (OBJECT(object)->flags != 0u && OBJECT(object)->kind == PARKED_CAR_KIND
+			&& OBJECT(object)->routine >= PARKED_CAR_DRAWN)
+		{
+			/* (the picture's left by the layer's x, the ring's turn by the object's place: it drives off at most
+			   224 pixels from it) */
+			const int near = (int16_t)OBJECT(object)->screen_x - 0x60 - PARKED_CAR_PLACE;
+			int picture = PARKED_CAR_PIXEL + LAYERS_DX - (int)(OBJECT(object)->parked_car.scroll_x & 0x1FFu);
+
+			while (picture < near - RING_PIXELS / 2)
+				picture += RING_PIXELS;
+			while (picture >= near + RING_PIXELS / 2)
+				picture -= RING_PIXELS;
+			*first = picture;
+			*last = picture + PARKED_CAR_PIXELS - 1;
+			return true;
+		}
+	}
+	return false;
+}
+
 void console_wide_frame(void)
 {
 	static const uint32_t records[2] = { LAYER_A, LAYER_B };
@@ -652,7 +711,7 @@ void console_wide_frame(void)
 		if (width > RING_PIXELS && layer_has_map(layer) && !(looping_maps & (1u << layer))
 			&& !menu_page_wide() && !exit_picture())    /* (the menus' screens: the attract's, no area's map) */
 			tmnt_video_set_layer_window(1 + layer, LAYERS_DX - x, width + LAYERS_DX - x - 1);
-		else if (layer == 0 && highway_car_window(x, &first, &last))
+		else if (layer == 0 && (highway_car_window(x, &first, &last) || parked_car_window(left, right, &first, &last)))
 			tmnt_video_set_layer_window(1, first, last);
 		else
 			tmnt_video_set_layer_window(1 + layer, -0x10000, 0x10000);
