@@ -213,6 +213,8 @@ typedef struct
 	bool coins;            /* OPTIONS > COINS: the ARCADE game with coins (console_coins_on); off, free play */
 	uint8_t dsw[3];        /* the DIP switches as the board has them (active low), tmnt/machine.h */
 	char name[CONSOLE_NAME_LENGTH + 1];    /* LAN > NAME: this device's player's, as the rooms show it */
+	bool lan_free_play;    /* MULTIPLAYER > CONTINUES: FREE PLAY in the rooms this device hosts (players' issue 29);
+	                          off, Splinter Way's 3 */
 	bool changed;
 } console_settings_t;
 

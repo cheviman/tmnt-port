@@ -1519,11 +1519,12 @@ static void save_settings(void)
 	if (script || !settings_path[0] || console_lan_playing() || (output = fopen(settings_path, "w")) == NULL)
 		return;    /* (a LAN game's: the host's settings, not this device's) */
 	fprintf(output, "window_scale=%d\nfull_screen=%d\npixels=%s\ninteger_scale=%d\nwide=%s\nvsync=%d\nvolume=%d\n"
-		"fps=%d\npress_start=%s\nregion=%d\ncoins=%d\ndsw1=%02X\ndsw2=%02X\ndsw3=%02X\nname=%s\n", settings->window_scale,
+		"fps=%d\npress_start=%s\nregion=%d\ncoins=%d\ndsw1=%02X\ndsw2=%02X\ndsw3=%02X\nlan_free_play=%d\nname=%s\n",
+		settings->window_scale,
 		settings->full_screen, console_pixel_names[settings->pixels], settings->integer_scale,
 		console_wide_names[settings->wide], settings->vsync, settings->volume, settings->fps,
 		console_press_start_names[settings->press_start], settings->region, settings->coins, settings->dsw[0],
-		settings->dsw[1], settings->dsw[2], settings->name);
+		settings->dsw[1], settings->dsw[2], settings->lan_free_play, settings->name);
 	fclose(output);
 }
 
@@ -1553,6 +1554,8 @@ static void load_settings(void)
 			settings->fps = number != 0;
 		else if (sscanf(line, "coins=%d", &number) == 1)
 			settings->coins = number != 0;
+		else if (sscanf(line, "lan_free_play=%d", &number) == 1)
+			settings->lan_free_play = number != 0;
 		else if (sscanf(line, "vsync=%d", &number) == 1)
 			settings->vsync = number != 0;
 		else if (sscanf(line, "integer_scale=%d", &number) == 1)

@@ -378,12 +378,15 @@ static void way_page(uint32_t pressed)
 
 /* ---- LAN (guideline 20: lan.c) ---- */
 
-/* LAN: HOST, JOIN, NAME, BACK, over BEST 10 PLAYERS' picture as OPTIONS; what went wrong last under them. NAME:
+/* LAN: HOST, JOIN, NAME, CONTINUES, BACK, over BEST 10 PLAYERS' picture as OPTIONS; what went wrong last under
+   them. CONTINUES (players' issue 29; Sebas: "en el home del multiplayer, para que la partida tenga esa feature"): 3,
+   Splinter Way's, or FREE PLAY, no end to them, in the rooms this device hosts (its START gives it to every device;
+   JOIN shows it by the room). NAME:
    UP and DOWN change the letter, LEFT and RIGHT go to the one beside it, ACCEPT keeps the name, BACK leaves it as it
    was (as outrunners-port's). JOIN: the rooms found, one picked; the room: its devices, the host's START (two
    devices or more) and LEAVE */
-enum { LAN_HOST, LAN_JOIN, LAN_NAME, LAN_BACK, LAN_ITEMS };
-static const char *const lan_items[LAN_ITEMS] = { "HOST", "JOIN", "NAME", "BACK" };
+enum { LAN_HOST, LAN_JOIN, LAN_NAME, LAN_CONTINUES, LAN_BACK, LAN_ITEMS };
+static const char *const lan_items[LAN_ITEMS] = { "HOST", "JOIN", "NAME", "CONTINUES", "BACK" };
 static const char name_letters[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
 static char name_edit[CONSOLE_NAME_LENGTH + 1];    /* NAME: the name being written */
 static int name_at;
@@ -432,6 +435,12 @@ static void lan_page(uint32_t pressed)
 	{
 		console_lan_leave();
 		open_page(PAGE_MENU, MENU_LAN);
+		return;
+	}
+	if (console.choice == LAN_CONTINUES && (change(pressed) || picked(pressed)))
+	{
+		console_settings.lan_free_play = !console_settings.lan_free_play;
+		console_settings.changed = true;    /* (the port keeps it) */
 		return;
 	}
 	if (!picked(pressed))
@@ -1355,6 +1364,7 @@ static void lan_overlay(void)
 	option_line(lan_items, LAN_HOST, NULL);
 	option_line(lan_items, LAN_JOIN, NULL);
 	option_line(lan_items, LAN_NAME, own_name());
+	option_line(lan_items, LAN_CONTINUES, console_settings.lan_free_play ? "FREE PLAY" : "3");
 	option_line(lan_items, LAN_BACK, NULL);
 	if (problem)
 		draw_game_letters_centred(target, LINE_Y + (LAN_ITEMS + 1) * LINE_STEP, 1, CHOSEN_COLOUR, problem);

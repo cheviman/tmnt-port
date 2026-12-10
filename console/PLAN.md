@@ -719,3 +719,19 @@ are outrunners-port's: Winsock, POSIX, libnx).
   draw.c reads with fopen. The Windows package, the Linux and macOS packages (build/bin), the APK, the iOS app and
   Anbernic's PORTS carry it; TMNT Arcade nothing. Checked with the console's headless: the logo has faded by frame 330,
   the splash is up from 335 to 485, and the attract mode's page is open at 490.
+- **MULTIPLAYER > CONTINUES, a room's FREE PLAY** (players' issue 29: "The online multiplayer has continues capped
+  with no way to continue once they are gone"; Sebas, 10-12-2026: "en el home del multiplayer, para que la partida
+  tenga esa feature", and "es parte del proyecto de multiplayer-lan ... nos puede beneficiar a todos los proyectos"):
+  the LAN game is Splinter Way's NORMAL, 3 continues a player. MULTIPLAYER's page has CONTINUES under NAME, 3 or FREE
+  PLAY (console_settings.lan_free_play, tmnt.ini's lan_free_play), for the rooms this device hosts. arcade-lan 0.4.0
+  (f2615e1) carries a room's FREE PLAY: lan_set_free_play, the host's, in its beacon (lan_room's free_play: JOIN lists
+  the room as "HOST 1 OF 4 FREE PLAY") and in its game's START (lan_free_play, every device's the same), a byte after
+  their own fields that a library before it does not read (the protocol still 2). lan.c gives it before HOST and
+  START and takes the game's at console_lan_begin (room_free_play reads a room's before game.h, whose free_play is the
+  game's RAM); console.c's start_open brings a turtle in at a START whatever its continues in a LAN game with it
+  (console_lan_free_play). LAN_GAME_VERSION 2: a device of 1, which would keep to 3 and go out of step, does not see
+  the rooms. Checked: arcade-lan's tests (the room's FREE PLAY in its beacon, the game's on its three devices from its
+  START, none where the host set none; the linked test as before), the 18 scenarios identical, and two headless on
+  this computer at 60 frames a second: the host's CONTINUES FREE PLAY and HOST, the guest's JOIN listing the room
+  with FREE PLAY, Leonardo and Donatello idle in area 0 with START every 200 frames: both came back after their
+  third continue, 6 credits each by frame 42000 (the cap was 4), both devices' 43997 LAN frames with the same hashes.

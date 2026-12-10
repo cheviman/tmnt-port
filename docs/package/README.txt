@@ -70,9 +70,10 @@ The menu under the title's logo:
   crossed to its boss on its own; 5 lives and no continues) and RONIN (one player alone against the enemies
   of four).
 - MULTIPLAYER: a game of up to four computers on the same network, one player each. HOST makes a room, JOIN
-  finds the rooms and joins one, NAME is the name the room shows. The host's START begins the game on
-  every computer, with the host's switches and picture. The first time, your system may ask whether
-  TMNT may use the network: allow it on private networks.
+  finds the rooms and joins one, NAME is the name the room shows, CONTINUES the rooms you host: 3 a player
+  or FREE PLAY, no end to them. The host's START begins the game on every computer, with the host's
+  switches, picture and continues. The first time, your system may ask whether TMNT may use the network:
+  allow it on private networks.
 - OPTIONS: the cabinet's switches, COINS, the region, the controls of each player, the picture (its size, the
   pixels, INTEGER SCALE: the pixels all the same size; WIDE: 16:10 as the Steam Deck's screen, 16:9 or 20:9;
   VSYNC, each frame at the screen's refresh; PRESS START under the boxes blinking, still or off), the

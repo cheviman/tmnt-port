@@ -90,7 +90,8 @@ not work yet; what you find goes in the issues.
 Up to four computers play one game on the same local network, a turtle each:
 
 1. MULTIPLAYER > NAME: your name, as the rooms show it.
-2. One computer picks HOST.
+2. One computer picks HOST. Its MULTIPLAYER > CONTINUES is the room's: 3 a player, as SPLINTER WAY's, or FREE PLAY,
+   no end to them (JOIN shows FREE PLAY by the room).
 3. The others pick JOIN, and the room.
 4. The host's START begins the game on all of them, with the host's settings.
 
