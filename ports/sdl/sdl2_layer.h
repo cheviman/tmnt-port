@@ -225,6 +225,16 @@ typedef SDL_GameControllerAxis      SDL_GamepadAxis;
 #define SDL_GetJoystickNameForID(which)             SDL_JoystickNameForIndex(which)
 #define SDL_GUIDToString(guid, text, size)          SDL_JoystickGetGUIDString(guid, text, size)
 
+/* (a generic USB joystick without a game controller mapping: the raw joystick, joystick_map.h) */
+#define SDL_OpenJoystick(which)                     SDL_JoystickOpen(which)
+#define SDL_CloseJoystick(joystick)                 SDL_JoystickClose(joystick)
+#define SDL_GetJoystickButton(joystick, button)     (SDL_JoystickGetButton(joystick, button) != 0)
+#define SDL_GetJoystickAxis(joystick, axis)         SDL_JoystickGetAxis(joystick, axis)
+#define SDL_GetJoystickHat(joystick, hat)           SDL_JoystickGetHat(joystick, hat)
+#define SDL_GetNumJoystickButtons(joystick)         SDL_JoystickNumButtons(joystick)
+#define SDL_GetNumJoystickAxes(joystick)            SDL_JoystickNumAxes(joystick)
+#define SDL_GetNumJoystickHats(joystick)            SDL_JoystickNumHats(joystick)
+
 /* The mappings SDL knows: the port asks for them to count them (SDL 3 hands a list, which it frees) */
 static inline char **layer_gamepad_mappings(int *count)
 {
@@ -240,6 +250,7 @@ static inline char **layer_gamepad_mappings(int *count)
 #define SDL_EVENT_KEY_UP                  SDL_KEYUP
 #define SDL_EVENT_JOYSTICK_BUTTON_DOWN    SDL_JOYBUTTONDOWN
 #define SDL_EVENT_JOYSTICK_ADDED          SDL_JOYDEVICEADDED
+#define SDL_EVENT_JOYSTICK_REMOVED        SDL_JOYDEVICEREMOVED
 #define SDL_EVENT_GAMEPAD_BUTTON_DOWN     SDL_CONTROLLERBUTTONDOWN
 #define SDL_EVENT_GAMEPAD_AXIS_MOTION     SDL_CONTROLLERAXISMOTION
 #define SDL_EVENT_GAMEPAD_ADDED           SDL_CONTROLLERDEVICEADDED

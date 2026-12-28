@@ -75,6 +75,7 @@
 #endif
 
 #include "port_sdl.h"           /* SDL 3; or its names over a device's own SDL 2 (sdl2_layer.h) */
+#include "joystick_map.h"       /* generic USB joysticks without a game controller mapping */
 #ifndef TMNT_SDL2_LAYER
 #include <SDL3/SDL_main.h> /* (the program's start as each platform has it: WinMain, Android's activity) */
 #endif
@@ -138,6 +139,7 @@ static SDL_Renderer *renderer;
 static SDL_Texture *texture;
 static SDL_AudioStream *audio;     /* the sound's stream, on the default device (open_audio) */
 static SDL_Gamepad *controllers[PLAYERS];
+static SDL_Joystick *joysticks[PLAYERS];    /* generic USB joysticks SDL has no game controller mapping for */
 #ifndef TMNT_CONSOLE
 static bool smooth;                   /* F3: the picture as SDL softens it */
 #endif
@@ -830,6 +832,34 @@ static bool stick(SDL_Gamepad *pad, SDL_GamepadAxis axis, int sign)
 	return pad && SDL_GetGamepadAxis(pad, axis) * sign > STICK_DEAD_ZONE;
 }
 
+/* A player's input of either kind: a mapped game controller, or a generic USB joystick without a mapping (its
+   buttons and hat stand for the game controller's, joystick_map.h) */
+static bool controller_button(int player, SDL_GamepadButton which)
+{
+	if (controllers[player])
+		return SDL_GetGamepadButton(controllers[player], which);
+	return joysticks[player] && joystick_button_held(joysticks[player], which);
+}
+
+static bool controller_stick(int player, SDL_GamepadAxis axis, int sign)
+{
+	const int index = axis == SDL_GAMEPAD_AXIS_LEFTX ? 0 : axis == SDL_GAMEPAD_AXIS_LEFTY ? 1 : -1;
+
+	if (controllers[player])
+		return stick(controllers[player], axis, sign);
+	if (joysticks[player] && index >= 0 && index < SDL_GetNumJoystickAxes(joysticks[player]))
+		return SDL_GetJoystickAxis(joysticks[player], index) * sign > STICK_DEAD_ZONE;
+	return false;
+}
+
+static bool is_gamepad_id(SDL_JoystickID which)
+{
+	for (int player = 0; player < PLAYERS; player++)
+		if (controllers[player] && SDL_GetJoystickID(SDL_GetGamepadJoystick(controllers[player])) == which)
+			return true;
+	return false;
+}
+
 #ifdef TMNT_CONSOLE
 /* TMNT: each player's controls as OPTIONS > CONTROLS binds them (controls.c), the left stick moving besides; the
    menus' fixed keys besides (the arrows, Enter, Escape or Backspace), whatever the players' are */
@@ -859,12 +889,37 @@ static void bind_button(SDL_JoystickID which, SDL_GamepadButton button)
 {
 	const int player = console_controls_player();
 
-	if (player < PLAYERS && controllers[player]
-		&& SDL_GetJoystickID(SDL_GetGamepadJoystick(controllers[player])) == which)
+	if (player < PLAYERS && ((controllers[player]
+			&& SDL_GetJoystickID(SDL_GetGamepadJoystick(controllers[player])) == which)
+		|| (joysticks[player] && SDL_GetJoystickID(joysticks[player]) == which)))
 	{
 		controls_bind_button(player, console_controls_waiting(), button);
 		console_controls_bound();
 	}
+}
+
+/* The keys or the game controller (or generic joystick) of the player for 'control' */
+static bool player_holds(int player, int control)
+{
+	return (controllers[player] && controls_holds(player, controllers[player], control))
+		|| (joysticks[player] && controls_holds_joystick(player, joysticks[player], control));
+}
+
+/* A generic USB joystick's button (not a mapped game controller's: that one has its own event): a button CONTROLS
+   waits for, or its Back that pauses as a game controller's does */
+static void joystick_button_event(SDL_JoystickID which, int button)
+{
+	const SDL_GamepadButton mapped = joystick_to_gamepad_button(button);
+
+	if (is_gamepad_id(which))
+		return;
+	if (console_controls_waiting() >= 0)
+	{
+		if (mapped != SDL_GAMEPAD_BUTTON_INVALID)
+			bind_button(which, mapped);
+	}
+	else if (mapped == SDL_GAMEPAD_BUTTON_BACK && console_can_pause() && !console_coins_on())
+		pause_requested = true;
 }
 #endif
 
@@ -1059,7 +1114,7 @@ static bool remote_back(SDL_JoystickID which)
 static void controller_added(SDL_JoystickID which)
 {
 	for (int player = 0; player < PLAYERS; player++)
-		if (!controllers[player])
+		if (!controllers[player] && !joysticks[player])
 		{
 			controllers[player] = SDL_OpenGamepad(which);
 			if (!controllers[player] || is_remote(controllers[player]))
@@ -1073,6 +1128,19 @@ static void controller_added(SDL_JoystickID which)
 					controllers[player] = remote;
 					return;
 				}
+			return;
+		}
+}
+
+/* A generic USB joystick plugged in (no game controller mapping of SDL's): the first player without one */
+static void joystick_added(SDL_JoystickID which)
+{
+	for (int player = 0; player < PLAYERS; player++)
+		if (!controllers[player] && !joysticks[player])
+		{
+			joysticks[player] = SDL_OpenJoystick(which);
+			if (joysticks[player])
+				fprintf(stderr, "Generic joystick: player %d\n", player + 1);
 			return;
 		}
 }
@@ -1126,6 +1194,13 @@ static void read_events(void)
 					program_stop();    /* (MENU leaves the game, as the firmware's other games) */
 					return;
 				}
+#ifdef TMNT_CONSOLE
+				joystick_button_event(event.jbutton.which, event.jbutton.button);
+#endif
+				break;
+#elif defined(TMNT_CONSOLE)
+			case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
+				joystick_button_event(event.jbutton.which, event.jbutton.button);
 				break;
 #endif
 #if (defined(__ANDROID__) || defined(SDL_PLATFORM_IOS)) && defined(TMNT_CONSOLE)
@@ -1194,6 +1269,16 @@ static void read_events(void)
 #endif
 			case SDL_EVENT_JOYSTICK_ADDED:
 				log_joystick(event.jdevice.which);
+				if (!SDL_IsGamepad(event.jdevice.which))
+					joystick_added(event.jdevice.which);
+				break;
+			case SDL_EVENT_JOYSTICK_REMOVED:
+				for (int player = 0; player < PLAYERS; player++)
+					if (joysticks[player] && SDL_GetJoystickID(joysticks[player]) == event.jdevice.which)
+					{
+						SDL_CloseJoystick(joysticks[player]);
+						joysticks[player] = NULL;
+					}
 				break;
 			case SDL_EVENT_GAMEPAD_ADDED:
 				controller_added(event.gdevice.which);
@@ -1223,8 +1308,7 @@ static void read_players(uint8_t players[PLAYERS], uint8_t *starts)
 	*starts = 0;
 	for (int player = 0; player < PLAYERS; player++)
 	{
-		SDL_Gamepad *pad = controllers[player];
-		bool start = controls_holds(player, pad, CONTROL_START);
+		bool start = player_holds(player, CONTROL_START);
 		uint8_t pressed = 0;
 
 #ifdef TMNT_TOUCH
@@ -1234,17 +1318,23 @@ static void read_players(uint8_t players[PLAYERS], uint8_t *starts)
 			start = start || touch_start();
 		}
 #endif
-		pressed |= controls_holds(player, pad, CONTROL_LEFT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, -1) ? TMNT_LEFT : 0;
-		pressed |= controls_holds(player, pad, CONTROL_RIGHT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, 1) ? TMNT_RIGHT : 0;
-		pressed |= controls_holds(player, pad, CONTROL_UP) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, -1) ? TMNT_UP : 0;
-		pressed |= controls_holds(player, pad, CONTROL_DOWN) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, 1) ? TMNT_DOWN : 0;
-		pressed |= controls_holds(player, pad, CONTROL_ATTACK) ? TMNT_ATTACK : 0;
-		pressed |= controls_holds(player, pad, CONTROL_JUMP) ? TMNT_JUMP : 0;
-		pressed |= controls_holds(player, pad, CONTROL_SPECIAL) ? TMNT_ATTACK | TMNT_JUMP : 0;    /* (both at once) */
+		pressed |= player_holds(player, CONTROL_LEFT) || controller_stick(player, SDL_GAMEPAD_AXIS_LEFTX, -1)
+			? TMNT_LEFT : 0;
+		pressed |= player_holds(player, CONTROL_RIGHT) || controller_stick(player, SDL_GAMEPAD_AXIS_LEFTX, 1)
+			? TMNT_RIGHT : 0;
+		pressed |= player_holds(player, CONTROL_UP) || controller_stick(player, SDL_GAMEPAD_AXIS_LEFTY, -1)
+			? TMNT_UP : 0;
+		pressed |= player_holds(player, CONTROL_DOWN) || controller_stick(player, SDL_GAMEPAD_AXIS_LEFTY, 1)
+			? TMNT_DOWN : 0;
+		pressed |= player_holds(player, CONTROL_ATTACK) ? TMNT_ATTACK : 0;
+		pressed |= player_holds(player, CONTROL_JUMP) ? TMNT_JUMP : 0;
+		pressed |= player_holds(player, CONTROL_SPECIAL) ? TMNT_ATTACK | TMNT_JUMP : 0;    /* (both at once) */
 #ifdef __ANDROID__
 		/* a TV's remote (the Chromecast with Google TV's, which has a pad, OK and back alone): its back is JUMP (the
 		   menus' back, the pause's CONTINUE), and its OK, ATTACK, the START of a player out of the game (in, or a
 		   continue) */
+		SDL_Gamepad *pad = controllers[player];
+
 		if (pad && is_remote(pad))
 		{
 			if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_BACK))
@@ -1272,7 +1362,8 @@ static void read_coins(void)
 	{
 		SDL_Gamepad *pad = controllers[player];
 		const bool coin = keys[SDL_SCANCODE_5 + player]
-			|| (pad && !is_remote(pad) && SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_BACK));
+			|| (pad && !is_remote(pad) && SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_BACK))
+			|| (joysticks[player] && joystick_button_held(joysticks[player], SDL_GAMEPAD_BUTTON_BACK));
 
 		if (coin && !held[player] && console_coins_on())
 			console_coin(player);
@@ -1373,6 +1464,11 @@ static uint32_t pause_events(void)
 				if (event.gbutton.button == SDL_GAMEPAD_BUTTON_BACK)
 					pressed |= PAUSE_BACK;    /* (the button that pauses, as Escape) */
 				break;
+			case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
+				if (!is_gamepad_id(event.jbutton.which)
+					&& joystick_to_gamepad_button(event.jbutton.button) == SDL_GAMEPAD_BUTTON_BACK)
+					pressed |= PAUSE_BACK;
+				break;
 			default:
 				break;
 		}
@@ -1461,13 +1557,8 @@ static void run_pause(void)
 	next_frame = 0;    /* (the pace from here) */
 }
 #else
-static bool button(SDL_Gamepad *pad, SDL_GamepadButton which)
-{
-	return pad && SDL_GetGamepadButton(pad, which);
-}
-
 /* the controls into the board's inputs, which it reads in the next frame (active low: a cleared bit is a pressed
-   button): player 1's keys and every player's game controller */
+   button): player 1's keys and every player's game controller (or generic USB joystick) */
 static void read_controls(void)
 {
 	const bool *keys = SDL_GetKeyboardState(NULL);
@@ -1475,15 +1566,18 @@ static void read_controls(void)
 
 	for (int player = 0; player < PLAYERS; player++)
 	{
-		SDL_Gamepad *pad = controllers[player];
 		const bool keyboard = player == 0;
-		bool left = button(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, -1);
-		bool right = button(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, 1);
-		bool up = button(pad, SDL_GAMEPAD_BUTTON_DPAD_UP) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, -1);
-		bool down = button(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, 1);
-		bool attack = button(pad, SDL_GAMEPAD_BUTTON_SOUTH);
-		bool jump = button(pad, SDL_GAMEPAD_BUTTON_EAST);
-		bool special = button(pad, SDL_GAMEPAD_BUTTON_WEST);    /* (attack and jump at once: the special attack) */
+		bool left = controller_button(player, SDL_GAMEPAD_BUTTON_DPAD_LEFT)
+			|| controller_stick(player, SDL_GAMEPAD_AXIS_LEFTX, -1);
+		bool right = controller_button(player, SDL_GAMEPAD_BUTTON_DPAD_RIGHT)
+			|| controller_stick(player, SDL_GAMEPAD_AXIS_LEFTX, 1);
+		bool up = controller_button(player, SDL_GAMEPAD_BUTTON_DPAD_UP)
+			|| controller_stick(player, SDL_GAMEPAD_AXIS_LEFTY, -1);
+		bool down = controller_button(player, SDL_GAMEPAD_BUTTON_DPAD_DOWN)
+			|| controller_stick(player, SDL_GAMEPAD_AXIS_LEFTY, 1);
+		bool attack = controller_button(player, SDL_GAMEPAD_BUTTON_SOUTH);
+		bool jump = controller_button(player, SDL_GAMEPAD_BUTTON_EAST);
+		bool special = controller_button(player, SDL_GAMEPAD_BUTTON_WEST);    /* (attack and jump at once: the special attack) */
 		uint8_t pressed = 0;
 
 		if (keyboard)
@@ -1509,7 +1603,7 @@ static void read_controls(void)
 			pressed |= touch_controls();
 #endif
 		tmnt_board.players[player] = (uint8_t)~pressed;
-		if (keys[SDL_SCANCODE_5 + player] || button(pad, SDL_GAMEPAD_BUTTON_BACK))
+		if (keys[SDL_SCANCODE_5 + player] || controller_button(player, SDL_GAMEPAD_BUTTON_BACK))
 			coins &= (uint8_t)~(TMNT_COIN1 << player);
 #ifdef TMNT_TOUCH
 		if (player == 0 && touch_start())
@@ -2335,7 +2429,7 @@ int main(int argc, char **argv)
 	SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "playback");       /* (AVAudioSession's playback: heard with the ringer off) */
 #endif
 	add_mappings();
-	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS))
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK | SDL_INIT_EVENTS))
 	{
 		snprintf(message, sizeof(message), "The window cannot be opened: %s", SDL_GetError());
 		fail(message);

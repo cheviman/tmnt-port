@@ -15,6 +15,7 @@
  *    (the window port).
  */
 #include "controls.h"
+#include "joystick_map.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -112,6 +113,24 @@ bool controls_holds(int player, SDL_Gamepad *pad, int control)
 		if (is_trigger(which) ? SDL_GetGamepadAxis(pad, which == CONTROL_LEFT_TRIGGER
 				? SDL_GAMEPAD_AXIS_LEFT_TRIGGER : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER_PRESSED
 			: SDL_GetGamepadButton(pad, which))
+			return true;
+	}
+	return false;
+}
+
+bool controls_holds_joystick(int player, SDL_Joystick *joystick, int control)
+{
+	const bool *keys = SDL_GetKeyboardState(NULL);
+	const control_binding *binding = &control_bindings[player][control];
+
+	for (int key = 0; key < CONTROL_KEYS; key++)
+		if (binding->keys[key] != NO_KEY && keys[binding->keys[key]])
+			return true;
+	for (int button = 0; joystick && button < CONTROL_BUTTONS; button++)
+	{
+		const SDL_GamepadButton which = binding->buttons[button];
+
+		if (which != NO_BUTTON && joystick_button_held(joystick, which))
 			return true;
 	}
 	return false;

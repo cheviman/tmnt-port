@@ -82,6 +82,10 @@ not work yet; what you find goes in the issues.
   format in `gamecontrollerdb.txt`, beside the game on Windows (in `~/.local/share/TMNT` on Linux,
   `~/Library/Application Support/TMNT` on macOS): the game reads it when it starts, and its line goes over the
   game's own.
+- **Generic USB joysticks (no SDL mapping yet)**: also work as a player's controller, e.g. DragonRise "Generic USB
+  Joystick". The stick (axes 0/1) or hat 0 moves; buttons 0-3 are A, B, X, Y (attack, jump, special); button 8
+  (Select) or 6 is Back/Coin; button 9 is Start; OPTIONS > CONTROLS binds them as a game controller's. In TMNT
+  Arcade button 0 attacks, 1 jumps, 2 does both (the special attack) and 8 or 6 is the player's coin.
 - **TMNT Arcade**: 5 to 8 put a coin in each slot (a controller's Back, its player's), 9 is the service switch,
   and a coin and the attack bring a turtle in.
 - **Android**: a stick where your left thumb lands, ATTACK and JUMP at the right, START (COIN in TMNT Arcade);

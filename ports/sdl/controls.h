@@ -51,4 +51,8 @@ void controls_bind_button(int player, int control, SDL_GamepadButton button);
 /* True while one of the player's keys or their game controller's buttons (or triggers) for 'control' is held */
 bool controls_holds(int player, SDL_Gamepad *pad, int control);
 
+/* The same for a generic USB joystick SDL has no game controller mapping for (joystick_map.h: its buttons and hat
+   stand for the game controller's) */
+bool controls_holds_joystick(int player, SDL_Joystick *joystick, int control);
+
 #endif
