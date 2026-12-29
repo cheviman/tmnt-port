@@ -146,6 +146,11 @@ The games are free, and stay free. If you want to support the decompilations and
 [GitHub Sponsors](https://github.com/sponsors/cheviman): entirely optional, nothing is locked behind either. If
 anyone asks you to pay for these games, it is not this project.
 
+### Donaciones (este fork)
+
+- **PayPal**: [https://paypal.me/andresadmim](https://paypal.me/andresadmim)
+- **MercadoPago (Argentina)**: Alias `ecos.ruda.kilo.mp`
+
 ## Legal
 
 - This project is licensed under the BSD 3-Clause License; see `LICENSE`.
