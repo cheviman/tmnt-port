@@ -6,7 +6,12 @@ Players) beside the game, and it takes its assets out of it the first time it st
 
 **To try**
 
-Nothing yet: this one is 1.1.4 as it was released. The next changes come here as they are made.
+**Generic USB joysticks** (the "Generic USB Joystick" of many arcade sticks), which the game did not see: one joins in at
+its first button, as any other controller. Buttons 1 to 4 are A, B, X and Y, 5 and 6 the shoulders, 7 and 8 the
+triggers, 9 Back, 10 Start, and OPTIONS > CONTROLS changes them. Not tried yet with a real one: tell how yours does,
+with the game's log. (issue 40)
+
+**CONTROLS**: a key or button bound takes the place of the control's others of its kind, instead of adding to them.
 
 The game is free, and stays free. To support the decompilations and the ports, and have a say in what comes
 next: [patreon.com/ChevimanPorts](https://www.patreon.com/ChevimanPorts). Entirely optional.

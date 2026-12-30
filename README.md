@@ -82,6 +82,9 @@ not work yet; what you find goes in the issues.
   format in `gamecontrollerdb.txt`, beside the game on Windows (in `~/.local/share/TMNT` on Linux,
   `~/Library/Application Support/TMNT` on macOS): the game reads it when it starts, and its line goes over the
   game's own.
+- **Generic USB joystick** (the "Generic USB Joystick" of many arcade sticks): it joins in at its first button. Buttons
+  1 to 4 are A, B, X and Y, 5 and 6 the shoulders, 7 and 8 the triggers, 9 Back, 10 Start. The boards wire them each
+  its own way: OPTIONS > CONTROLS puts them in their place.
 - **TMNT Arcade**: 5 to 8 put a coin in each slot (a controller's Back, its player's), 9 is the service switch,
   and a coin and the attack bring a turtle in.
 - **Android**: a stick where your left thumb lands, ATTACK and JUMP at the right, START (COIN in TMNT Arcade);
